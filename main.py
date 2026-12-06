@@ -1,30 +1,35 @@
 #!/usr/bin/env python3
-"""news-image-20261205 iter-2 -- entrypoint (Python, standard library only).
+"""Entrypoint for the 5 December 2026 news-image entry.
 
-Copies the pre-rendered entry.png into the output directory the kit
-provides. The picture itself is drawn at build time by render.py
-(Python + PIL, build-time only); when this program runs there is no
-network access and no third-party package is needed.
+This program is deliberately small: everything it needs ships with the
+standard library, and it never touches the network. Its only job is to
+hand the finished picture over to the directory the grading kit points
+at. The picture itself is rendered beforehand, so at run time this
+script just moves one file into place.
 """
+
 import os
 import shutil
 import sys
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-SRC = os.path.join(HERE, "entry.png")
+# The picture lives next to this script, whatever directory we run from.
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+PICTURE = os.path.join(BASE_DIR, "entry.png")
 
 
-def main():
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or os.environ.get("OUTPUT_DIR")
-    if not out_dir:
-        print("MAKEFUN_OUTPUT_DIR is not set", file=sys.stderr)
+def run():
+    # The kit tells us where the picture belongs through the environment;
+    # MAKEFUN_OUTPUT_DIR wins, OUTPUT_DIR is the fallback.
+    target_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or os.environ.get("OUTPUT_DIR")
+    if not target_dir:
+        print("error: MAKEFUN_OUTPUT_DIR (or OUTPUT_DIR) is not set", file=sys.stderr)
         return 1
-    os.makedirs(out_dir, exist_ok=True)
-    dst = os.path.join(out_dir, "entry.png")
-    shutil.copyfile(SRC, dst)
-    print("wrote", dst, os.path.getsize(dst), "bytes")
+    os.makedirs(target_dir, exist_ok=True)
+    destination = os.path.join(target_dir, "entry.png")
+    shutil.copyfile(PICTURE, destination)
+    print(f"wrote {destination} ({os.path.getsize(destination)} bytes)")
     return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(run())
